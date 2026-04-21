@@ -1,0 +1,81 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>พี่เอิร์ทแก่ขึ้นอีกปีแล้วนะ 👴</title>
+    <link href="https://fonts.googleapis.com/css2?family=Mali:wght@400;700&display=swap" rel="stylesheet">
+    <style>
+        body {
+            display: flex; flex-direction: column; justify-content: center; align-items: center;
+            min-height: 100vh; background: #fff5f7; font-family: 'Mali', cursive; margin: 0;
+            text-align: center; overflow: hidden;
+        }
+        h1 { color: #ff4d6d; }
+        .instruction { color: #5d4037; font-size: 1.2em; margin-bottom: 20px; }
+        .cake-container { position: relative; margin-top: 50px; }
+        .candle { width: 20px; height: 100px; background: #ff85a2; border-radius: 10px; margin: auto; position: relative; }
+        .flame {
+            width: 30px; height: 40px; background: #ffb703; border-radius: 50% 50% 20% 20%;
+            position: absolute; top: -45px; left: -5px; transition: opacity 0.5s;
+            animation: flicker 0.2s infinite alternate;
+        }
+        @keyframes flicker { 0% { transform: scale(1); } 100% { transform: scale(1.1); } }
+        .hidden { opacity: 0; }
+        #message { font-size: 1.5em; color: #ff4d6d; margin-top: 30px; display: none; }
+        .btn-card { display: none; margin-top: 20px; padding: 15px 30px; border-radius: 50px; background: #ff4d6d; color: white; text-decoration: none; font-weight: bold; }
+    </style>
+</head>
+<body>
+    <h1>ปีนี้แก่ขึ้นอีกกี่ขวบแล้วนะ พี่เอิร์ท? 👴</h1>
+    <p class="instruction" id="instr">ไหนลองพิสูจน์ซิว่าปอดพี่ขยันจริงมั้ย... สูดหายใจแล้วเป่าเลย!</p>
+
+    <div class="cake-container">
+        <div class="candle"><div class="flame" id="flame"></div></div>
+    </div>
+
+    <div id="message">โอ้โห! ปอดแข็งแรงใช้ได้เลยนะเนี่ย สงสัยออกกำลังกายบ่อย... หรือว่าแก่แล้วลมเยอะ? 😂</div>
+    <a href="card.html" class="btn-card" id="cardBtn">กดรับคำอวยพรฉบับแก่ 💌</a>
+
+    <script>
+        const flame = document.getElementById('flame');
+        const message = document.getElementById('message');
+        const instr = document.getElementById('instr');
+        const cardBtn = document.getElementById('cardBtn');
+
+        async function setupMic() {
+            try {
+                const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+                const audioContext = new AudioContext();
+                const analyser = audioContext.createAnalyser();
+                const source = audioContext.createMediaStreamSource(stream);
+                source.connect(analyser);
+                analyser.fftSize = 256;
+                const bufferLength = analyser.frequencyBinCount;
+                const dataArray = new Uint8Array(bufferLength);
+
+                function detectBlow() {
+                    analyser.getByteFrequencyData(dataArray);
+                    let sum = 0;
+                    for(let i = 0; i < bufferLength; i++) sum += dataArray[i];
+                    let average = sum / bufferLength;
+
+                    if (average > 50 && !flame.classList.contains('hidden')) {
+                        flame.classList.add('hidden');
+                        message.style.display = 'block';
+                        instr.style.display = 'none';
+                        cardBtn.style.display = 'inline-block';
+                    }
+                    requestAnimationFrame(detectBlow);
+                }
+                detectBlow();
+            } catch (err) { instr.innerText = "พี่ต้องกดอนุญาตไมค์ก่อนนะ ถึงจะเป่าได้ กติกาเขามีไว้ทำตามนะ!"; }
+        }
+
+        document.body.addEventListener('click', () => { 
+            setupMic(); 
+            instr.innerText = "กำลังรอเสียงเป่าอยู่นะ..."; 
+        }, { once: true });
+    </script>
+</body>
+</html>
